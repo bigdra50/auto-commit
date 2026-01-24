@@ -109,7 +109,8 @@ def load_gitmojirc() -> dict[str, Any] | None:
         return None
     try:
         with path.open() as f:
-            return json.load(f)
+            result: dict[str, Any] = json.load(f)
+            return result
     except (json.JSONDecodeError, OSError):
         return None
 
@@ -180,7 +181,7 @@ def load_config() -> AutoCommitConfig:
     return config
 
 
-def _deep_merge(base: dict, override: dict) -> None:
+def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> None:
     """Deep merge override into base."""
     for key, value in override.items():
         if key in base and isinstance(base[key], dict) and isinstance(value, dict):

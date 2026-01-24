@@ -86,7 +86,7 @@ def echo_verbose(message: str) -> None:
     console.print(f"[dim]{message}[/dim]")
 
 
-def output_json(data: dict) -> None:
+def output_json(data: dict[str, object]) -> None:
     """Output JSON data."""
     console.print_json(json.dumps(data))
 
@@ -279,13 +279,13 @@ async def run_auto_commit(dry_run: bool = False, hint: str | None = None) -> Non
                 sys.exit(1)
     else:
         # Single commit
-        proposal = result.proposals[0] if result.proposals else None
-        if not proposal:
+        if not result.proposals:
             echo_warning("No commit proposal generated")
             if _json_output:
                 output_json({"error": "No commit proposal generated"})
             sys.exit(1)
 
+        proposal = result.proposals[0]
         msg = format_commit_message(proposal, cfg)
 
         try:
