@@ -32,20 +32,21 @@ pip install auto-commit
 
 ```bash
 # Auto-commit staged changes
-auto-commit
+acm                    # Short alias
+auto-commit            # Full name
 
 # Preview without committing
-auto-commit --dry-run
+acm --dry-run
 
 # Provide a hint for the commit message
-auto-commit -m "fix login issue"
+acm -m "fix login issue"
 
 # Initialize configuration
-auto-commit init           # Global config
-auto-commit init --local   # Project config
+acm init           # Global config
+acm init --local   # Project config
 
 # Show current configuration
-auto-commit config
+acm config
 ```
 
 ## Configuration
@@ -142,6 +143,25 @@ Authentication is handled by the Claude Code SDK:
 2. **API Key** (fallback): Uses `ANTHROPIC_API_KEY` environment variable
 
 Set `prefer_oauth = false` in config to prefer API key authentication.
+
+## Development
+
+```bash
+# Clone and setup
+git clone https://github.com/bigdra50/auto-commit.git
+cd auto-commit
+uv sync
+
+# Run tests
+uv run pytest
+
+# Lint
+uv run ruff check .
+uv run mypy src
+
+# Run CLI locally
+uv run acm --help
+```
 
 ## License
 
