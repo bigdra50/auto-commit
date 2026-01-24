@@ -1,10 +1,9 @@
-"""Claude Agent SDK integration."""
+"""Claude Code SDK integration."""
 
 import json
 import re
-from typing import AsyncIterator
 
-from claude_code_sdk import ClaudeCodeOptions, TextBlock, query
+from claude_code_sdk import AssistantMessage, ClaudeCodeOptions, TextBlock, query
 
 from .config import load_config
 from .git import StagedChanges, get_recent_commits
@@ -138,7 +137,7 @@ def format_commit_message(proposal: CommitProposal, config: AutoCommitConfig) ->
 
 
 async def analyze_changes(changes: StagedChanges) -> AnalysisResult:
-    """Analyze staged changes using Claude Agent SDK."""
+    """Analyze staged changes using Claude Code SDK."""
     config = load_config()
     prompt = build_analysis_prompt(changes, config)
 
@@ -150,9 +149,12 @@ async def analyze_changes(changes: StagedChanges) -> AnalysisResult:
             max_turns=1,
         ),
     ):
-        if hasattr(message, "content"):
+        if isinstance(message, AssistantMessage):
             for block in message.content:
                 if isinstance(block, TextBlock):
                     full_response += block.text
+
+    if not full_response.strip():
+        raise ValueError("Empty response from Claude Code SDK")
 
     return parse_analysis_response(full_response)
