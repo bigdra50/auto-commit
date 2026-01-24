@@ -1,21 +1,28 @@
 # auto-commit
 
-Git auto-commit CLI using Claude Agent SDK with gitmoji support.
+Git auto-commit CLI using Claude Code SDK with gitmoji support.
 
 ## Features
 
 - AI-powered commit message generation
 - Automatic detection and splitting of multiple concerns
 - Gitmoji support (shortcode or emoji format)
-- Respects existing `.gitmojirc.json` settings
+- Respects existing `.gitmojirc.json` and `.gitmessage` templates
 - Global and project-level configuration
 - OAuth-first authentication with API key fallback
+
+## Requirements
+
+- Python 3.12+
 
 ## Installation
 
 ```bash
-# Using uvx (recommended)
-uvx auto-commit
+# Using uv (recommended)
+uv tool install auto-commit
+
+# Or run directly from GitHub
+uvx --from git+https://github.com/bigdra50/auto-commit auto-commit
 
 # Or install with pip
 pip install auto-commit
@@ -49,8 +56,9 @@ Configuration is loaded in the following priority order:
 
 1. `.auto-commit.toml` (project local) - highest priority
 2. `~/.config/auto-commit/config.toml` (global)
-3. `.gitmojirc.json` (gitmoji-cli compatibility)
-4. Default values
+3. `.gitmessage` (commit template, project or global)
+4. `.gitmojirc.json` (gitmoji-cli compatibility)
+5. Default values
 
 ### Example Configuration
 
@@ -61,8 +69,9 @@ Configuration is loaded in the following priority order:
 prefer_oauth = true  # Use OAuth if available, fallback to API key
 
 [commit]
-language = "ja"      # Commit message language: "ja" or "en"
-auto_split = true    # Automatically split multiple concerns
+language = "ja"              # Commit message language: "ja" or "en"
+auto_split = true            # Automatically split multiple concerns
+require_confirmation = false # Require user confirmation before committing
 
 [gitmoji]
 enabled = true
@@ -77,6 +86,8 @@ refactor = ":recycle:"
 perf = ":zap:"
 test = ":white_check_mark:"
 chore = ":wrench:"
+revert = ":rewind:"
+wip = ":construction:"
 
 [agent]
 model = "claude-sonnet-4-20250514"
@@ -99,6 +110,20 @@ enabled = false  # Disable gitmoji for this project
 [prefix]
 feat = "feat:"
 fix = "fix:"
+```
+
+### .gitmessage Template Support
+
+If a `.gitmessage` file exists (project-level or `~/.gitmessage`), auto-commit uses it as a reference for commit message style. Emoji mappings in comments are automatically parsed:
+
+```
+# ✨ feat: 新機能
+# 🐛 fix: バグ修正
+# 📝 docs: ドキュメント
+
+<type>: <subject>
+
+<body>
 ```
 
 ## How It Works
