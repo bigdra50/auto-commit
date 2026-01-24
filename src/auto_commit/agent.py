@@ -3,6 +3,7 @@
 import json
 import re
 
+import emoji
 from claude_code_sdk import AssistantMessage, ClaudeCodeOptions, TextBlock, query
 
 from .config import load_config, load_gitmessage, parse_gitmessage_rules
@@ -219,20 +220,8 @@ def format_commit_message(proposal: CommitProposal, config: AutoCommitConfig) ->
         return f"{proposal.type.value}: {proposal.message}"
 
     if config.gitmoji.format == EmojiFormat.EMOJI:
-        # Convert shortcode to emoji
-        emoji_map = {
-            ":sparkles:": "✨",
-            ":bug:": "🐛",
-            ":memo:": "📝",
-            ":art:": "🎨",
-            ":recycle:": "♻️",
-            ":zap:": "⚡",
-            ":white_check_mark:": "✅",
-            ":wrench:": "🔧",
-            ":rewind:": "⏪",
-            ":construction:": "🚧",
-        }
-        prefix = emoji_map.get(prefix, prefix)
+        # Convert shortcode to emoji using emoji library
+        prefix = emoji.emojize(prefix, language="alias")
 
     return f"{prefix} {proposal.type.value}: {proposal.message}"
 
