@@ -82,7 +82,9 @@ def parse_analysis_response(response: str) -> AnalysisResult:
         if json_match:
             json_str = json_match.group(0)
         else:
-            raise ValueError("No JSON found in response")
+            # Include response preview in error for debugging
+            preview = response[:500] if response else "(empty)"
+            raise ValueError(f"No JSON found in response. Preview: {preview}")
 
     data = json.loads(json_str)
 
