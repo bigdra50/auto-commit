@@ -10,6 +10,8 @@ Git auto-commit CLI using Claude Code SDK with gitmoji support.
 - Respects existing `.gitmojirc.json` and `.gitmessage` templates
 - Global and project-level configuration
 - OAuth-first authentication with API key fallback
+- JSON output for scripting
+- Shell completion (bash/zsh/fish)
 
 ## Requirements
 
@@ -41,12 +43,33 @@ acm --dry-run
 # Provide a hint for the commit message
 acm -m "fix login issue"
 
+# Output options
+acm -q               # Quiet mode (errors only)
+acm -v               # Verbose mode
+acm --json           # JSON output for scripting
+
 # Initialize configuration
-acm init           # Global config
-acm init --local   # Project config
+acm init             # Global config
+acm init --local     # Project config
 
 # Show current configuration
 acm config
+acm config --json    # JSON format
+```
+
+## Shell Completion
+
+Enable tab completion for your shell:
+
+```bash
+# Bash (~/.bashrc)
+eval "$(acm completion bash)"
+
+# Zsh (~/.zshrc)
+eval "$(acm completion zsh)"
+
+# Fish (~/.config/fish/config.fish)
+acm completion fish | source
 ```
 
 ## Configuration
