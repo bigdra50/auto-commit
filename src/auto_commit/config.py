@@ -108,7 +108,7 @@ def load_gitmojirc() -> dict[str, Any] | None:
     if not path.exists():
         return None
     try:
-        with open(path) as f:
+        with path.open() as f:
             return json.load(f)
     except (json.JSONDecodeError, OSError):
         return None
@@ -135,7 +135,7 @@ def load_toml_config(path: Path) -> dict[str, Any]:
     """Load TOML configuration file."""
     if not path.exists():
         return {}
-    with open(path, "rb") as f:
+    with path.open("rb") as f:
         return tomllib.load(f)
 
 
@@ -194,7 +194,7 @@ def save_global_config(config: AutoCommitConfig) -> Path:
     path = get_global_config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(path, "wb") as f:
+    with path.open("wb") as f:
         tomli_w.dump(config.model_dump(), f)
 
     return path
@@ -207,7 +207,7 @@ def init_config(local: bool = False) -> Path:
 
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(path, "wb") as f:
+    with path.open("wb") as f:
         tomli_w.dump(config.model_dump(), f)
 
     return path

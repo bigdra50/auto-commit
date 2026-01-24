@@ -43,7 +43,8 @@ def _build_prompt_with_template(
         prefix_examples = "\n".join(
             f"  - {emoji} {type_name}" for type_name, emoji in rules["emoji_map"].items()
         )
-        type_list = "|".join(rules["types"]) if rules["types"] else "feat|fix|docs|style|refactor|perf|test|chore"
+        default_types = "feat|fix|docs|style|refactor|perf|test|chore"
+        type_list = "|".join(rules["types"]) if rules["types"] else default_types
     else:
         prefix_map = config.prefix.model_dump()
         prefix_examples = "\n".join(f"  - {k}: {v}" for k, v in prefix_map.items())

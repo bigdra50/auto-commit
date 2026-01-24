@@ -125,7 +125,7 @@ async def run_auto_commit(dry_run: bool = False, hint: str | None = None) -> Non
             msg = format_commit_message(proposal, config)
 
             try:
-                output = commit(msg)
+                commit(msg)
                 echo_success(f"[{i}/{len(result.proposals)}] {msg}")
             except GitError as e:
                 echo_error(f"Commit failed: {e}")

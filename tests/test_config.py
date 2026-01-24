@@ -3,9 +3,7 @@
 import tempfile
 from pathlib import Path
 
-import pytest
-
-from auto_commit.config import load_toml_config, _deep_merge
+from auto_commit.config import _deep_merge, load_toml_config
 from auto_commit.models import AutoCommitConfig, EmojiFormat
 
 

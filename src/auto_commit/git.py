@@ -77,7 +77,7 @@ def get_staged_changes() -> StagedChanges:
 
 def get_recent_commits(count: int = 10) -> str:
     """Get recent commit messages for style reference."""
-    return run_git("log", f"--oneline", f"-{count}")
+    return run_git("log", "--oneline", f"-{count}")
 
 
 def reset_staged() -> None:
