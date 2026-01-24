@@ -36,6 +36,72 @@ def get_gitmojirc_path() -> Path:
     return Path.cwd() / ".gitmojirc.json"
 
 
+def get_gitmessage_paths() -> list[Path]:
+    """Get .gitmessage paths in priority order.
+
+    Priority (highest to lowest):
+    1. .gitmessage (project local)
+    2. ~/.gitmessage (global)
+    """
+    return [
+        Path.cwd() / ".gitmessage",
+        Path.home() / ".gitmessage",
+    ]
+
+
+def load_gitmessage() -> str | None:
+    """Load .gitmessage template if exists.
+
+    Returns the template content, or None if not found.
+    """
+    for path in get_gitmessage_paths():
+        if path.exists():
+            try:
+                content = path.read_text(encoding="utf-8")
+                # Filter out comment lines for the actual template
+                return content
+            except OSError:
+                continue
+    return None
+
+
+def parse_gitmessage_rules(content: str) -> dict[str, Any]:
+    """Parse .gitmessage to extract rules from comments.
+
+    Comments starting with # are parsed for:
+    - Type definitions (e.g., "feat: 新機能")
+    - Emoji mappings (e.g., "✨ feat")
+    """
+    rules: dict[str, Any] = {
+        "types": [],
+        "emoji_map": {},
+        "template_text": "",
+    }
+
+    lines = content.split("\n")
+    non_comment_lines = []
+
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            # Parse comment for type/emoji definitions
+            comment = stripped[1:].strip()
+            # Match patterns like "✨ feat: 説明" or "feat: 説明"
+            import re
+
+            emoji_type_match = re.match(r"^([\U0001F300-\U0001F9FF])\s*(\w+):", comment)
+            if emoji_type_match:
+                emoji, type_name = emoji_type_match.groups()
+                rules["emoji_map"][type_name] = emoji
+                if type_name not in rules["types"]:
+                    rules["types"].append(type_name)
+        else:
+            non_comment_lines.append(line)
+
+    rules["template_text"] = "\n".join(non_comment_lines).strip()
+    return rules
+
+
 def load_gitmojirc() -> dict[str, Any] | None:
     """Load .gitmojirc.json if exists."""
     path = get_gitmojirc_path()

@@ -5,7 +5,7 @@ import re
 
 from claude_code_sdk import AssistantMessage, ClaudeCodeOptions, TextBlock, query
 
-from .config import load_config
+from .config import load_config, load_gitmessage, parse_gitmessage_rules
 from .git import StagedChanges, get_recent_commits
 from .models import AnalysisResult, AutoCommitConfig, CommitProposal, CommitType, EmojiFormat
 
@@ -14,6 +14,102 @@ def build_analysis_prompt(changes: StagedChanges, config: AutoCommitConfig) -> s
     """Build the prompt for analyzing staged changes."""
     recent_commits = get_recent_commits(10)
 
+    # Check for .gitmessage template
+    gitmessage_content = load_gitmessage()
+
+    if gitmessage_content:
+        return _build_prompt_with_template(changes, config, gitmessage_content, recent_commits)
+    else:
+        return _build_default_prompt(changes, config, recent_commits)
+
+
+def _build_prompt_with_template(
+    changes: StagedChanges,
+    config: AutoCommitConfig,
+    template: str,
+    recent_commits: str,
+) -> str:
+    """Build prompt using .gitmessage template."""
+    rules = parse_gitmessage_rules(template)
+
+    language_instruction = (
+        "Write commit messages in Japanese."
+        if config.commit.language == "ja"
+        else "Write commit messages in English."
+    )
+
+    # Use emoji_map from template if available, otherwise use config
+    if rules["emoji_map"]:
+        prefix_examples = "\n".join(
+            f"  - {emoji} {type_name}" for type_name, emoji in rules["emoji_map"].items()
+        )
+        type_list = "|".join(rules["types"]) if rules["types"] else "feat|fix|docs|style|refactor|perf|test|chore"
+    else:
+        prefix_map = config.prefix.model_dump()
+        prefix_examples = "\n".join(f"  - {k}: {v}" for k, v in prefix_map.items())
+        type_list = "feat|fix|docs|style|refactor|perf|test|chore|revert|wip"
+
+    return f"""Analyze the following staged git changes and propose commit(s).
+
+## Staged Changes
+
+### Files
+{chr(10).join(f"- {f}" for f in changes.files)}
+
+### Diff
+```
+{changes.diff}
+```
+
+### Recent Commits (for style reference)
+{recent_commits}
+
+## Commit Template (.gitmessage)
+
+The project uses the following commit message template:
+```
+{template}
+```
+
+## Instructions
+
+1. Analyze the changes to identify distinct concerns
+2. If multiple concerns exist, propose separate commits for each
+3. {language_instruction}
+4. Follow the template format above. Use these type/emoji mappings:
+{prefix_examples}
+
+## Response Format
+
+Respond with a JSON object:
+```json
+{{
+  "proposals": [
+    {{
+      "type": "{type_list.split('|')[0]}",
+      "message": "Commit message without prefix",
+      "files": ["file1.py", "file2.py"],
+      "reasoning": "Brief explanation"
+    }}
+  ],
+  "has_multiple_concerns": true|false
+}}
+```
+
+IMPORTANT:
+- Follow the .gitmessage template format strictly
+- The "message" field should NOT include the prefix/emoji
+- You MUST respond with ONLY the JSON object
+- Do NOT use any tools
+"""
+
+
+def _build_default_prompt(
+    changes: StagedChanges,
+    config: AutoCommitConfig,
+    recent_commits: str,
+) -> str:
+    """Build default prompt without template."""
     prefix_map = config.prefix.model_dump()
     prefix_examples = "\n".join(f"  - {k}: {v}" for k, v in prefix_map.items())
 
