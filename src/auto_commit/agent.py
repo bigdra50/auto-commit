@@ -67,6 +67,8 @@ IMPORTANT:
 - Each proposal should contain files that belong to a single logical change
 - The "message" field should NOT include the prefix/emoji - it will be added automatically
 - Order proposals logically (e.g., refactor before feat, feat before docs)
+- You MUST respond with ONLY the JSON object, no other text or explanation
+- Do NOT use any tools, just analyze the diff and respond with JSON
 """
 
 
@@ -149,6 +151,7 @@ async def analyze_changes(changes: StagedChanges) -> AnalysisResult:
         options=ClaudeCodeOptions(
             model=config.agent.model,
             max_turns=1,
+            allowed_tools=[],  # Disable tools for pure text response
         ),
     ):
         if isinstance(message, AssistantMessage):
